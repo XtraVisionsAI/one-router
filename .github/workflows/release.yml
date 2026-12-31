@@ -75,6 +75,13 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: cross build --release --target "$TARGET"
 
+      # A binary linked against a newer glibc than the runtime image cannot
+      # start (issue #1): stop before anything is packaged or published.
+      - name: Check glibc requirement
+        env:
+          TARGET: ${{ matrix.target }}
+        run: ./scripts/check-glibc.sh "target/$TARGET/release/one-router"
+
       - name: Package binary
         env:
           TARGET: ${{ matrix.target }}
@@ -243,6 +250,16 @@ jobs:
           push: true
           tags: |
             ${{ env.DOCKERHUB_REPO }}:${{ steps.version.outputs.tag }}-arm64
+
+      # Start both images before the version tag and `latest` point at them.
+      - name: Smoke-test images
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          for arch in amd64 arm64; do
+            docker run --rm --platform "linux/$arch" \
+              "$DOCKERHUB_REPO:$TAG-$arch" one-router --version
+          done
 
       - name: Create and push multi-arch manifests
         env:

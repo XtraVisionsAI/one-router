@@ -648,6 +648,7 @@ static/
     └── assets/          # Vite 编译的 JS/CSS 分块
 docker/
 ├── Dockerfile           # 多阶段构建
+├── Dockerfile.cross     # `cross` 构建镜像（决定发布二进制的 glibc 基线）
 ├── Dockerfile.prebuilt  # 预编译二进制（CI 使用）
 └── Dockerfile.release   # 发布构建
 scripts/

@@ -108,7 +108,7 @@ fi
 
 if [[ ${#missing[@]} -gt 0 ]]; then
     err "Missing required tools: ${missing[*]}"
-    [[ " ${missing[*]} " == *" cross "* ]] && echo "  Install: cargo install cross --git https://github.com/cross-rs/cross"
+    [[ " ${missing[*]} " == *" cross "* ]] && echo "  Install: cargo install cross --git https://github.com/cross-rs/cross --rev 88f49ff79e777bef6d3564531636ee4d3cc2f8d2 --locked"
     exit 1
 fi
 
@@ -273,6 +273,7 @@ else
     for entry in "${TARGETS[@]}"; do
         target="${entry%%:*}"
         arch="${entry##*:}"
+        ./scripts/check-glibc.sh "target/${target}/release/one-router"
         cp "target/${target}/release/one-router" "binaries/${arch}/one-router"
         ok "binaries/${arch}/one-router"
     done

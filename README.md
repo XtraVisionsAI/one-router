@@ -650,6 +650,7 @@ static/
     └── assets/          # Vite-compiled JS/CSS chunks
 docker/
 ├── Dockerfile           # Multi-stage build
+├── Dockerfile.cross     # `cross` build image (glibc baseline of release binaries)
 ├── Dockerfile.prebuilt  # Pre-built binary (used in CI)
 └── Dockerfile.release   # Release build
 scripts/

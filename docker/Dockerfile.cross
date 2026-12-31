@@ -1,0 +1,36 @@
+# Build image used by `cross` (see Cross.toml) for both release targets.
+#
+# The glibc of this image is the MINIMUM glibc the released binaries need, so
+# it must never be newer than the runtime images' (debian:bookworm, 2.36) nor
+# than the oldest supported bare-metal host. Ubuntu 20.04 = glibc 2.31.
+# scripts/check-glibc.sh enforces the limit after every build.
+#
+# The stock cross images are not used: upstream moved `main` to Ubuntu 24.04
+# (glibc 2.39, binaries stopped starting on bookworm — issue #1), and the
+# v0.2.5 ones are Ubuntu 16.04, which has no gcc-10.
+FROM ubuntu:20.04@sha256:8feb4d8ca5354def3d8fce243717141ce31e2c428701f6682bd2fafe15388214
+
+ARG DEBIAN_FRONTEND=noninteractive
+
+# gcc-10: older gcc miscompiles memcmp, which aws-lc-sys refuses to build with.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    cmake \
+    make \
+    perl \
+    libc6-dev \
+    gcc-10 \
+    g++-10 \
+    gcc-10-aarch64-linux-gnu \
+    g++-10-aarch64-linux-gnu \
+    && rm -rf /var/lib/apt/lists/* \
+    && ln -s gcc-10 /usr/bin/gcc \
+    && ln -s g++-10 /usr/bin/g++ \
+    && ln -s gcc-10 /usr/bin/cc \
+    && ln -s g++-10 /usr/bin/c++ \
+    && ln -s aarch64-linux-gnu-gcc-10 /usr/bin/aarch64-linux-gnu-gcc \
+    && ln -s aarch64-linux-gnu-g++-10 /usr/bin/aarch64-linux-gnu-g++
+
+ENV CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc \
+    CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc \
+    CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++
