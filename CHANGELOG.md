@@ -1,3 +1,9 @@
+## v0.36.1 (2026-12-31)
+
+### Fix
+
+- **ci**: build release binaries against glibc 2.31
+
 ## v0.36.0 (2026-11-21)
 
 ### Feat
